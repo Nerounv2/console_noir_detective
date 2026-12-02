@@ -1,24 +1,21 @@
 package ru.noir.model.investigation;
 
 import ru.noir.engine.CrimeGenerator;
+import ru.noir.model.city.CityMap;
 import ru.noir.model.city.Location;
 import ru.noir.model.city.LocationEnum;
-import ru.noir.model.city.LocationType;
 import ru.noir.model.entities.NPC;
 import ru.noir.model.entities.NPCRole;
 import ru.noir.model.entities.ResourceLoader;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
+import java.util.*;
 
 //Возвращает готовое дело с участниками, локацией и списком подозреваемых
 
 public class CrimeCase {
 
-    private final List<NPC> suspects = new ArrayList<>();
-    private final List<Location> locations = new ArrayList<>();
+    private final CityMap cityMap = new CityMap();
     private final Location murderyLocation;
     private final NPC killer;
     private final NPC victim;
@@ -41,56 +38,112 @@ public class CrimeCase {
         List<String> surnames = namesData.getSurnames();
 
 
+//      Добавление локации бара и назначение бармена в локацию
+        this.cityMap.addLocation(
+                new Location.Builder(0, 1, 1)
+                        .fromPreset(LocationEnum.BLUE_BIRD_BAR)
+                        .build()
+        );
 
-        this.suspects.add(new NPC(1,  (names.get(random.nextInt(names.size())) + " " + surnames.get(random.nextInt(surnames.size()))),
-                NPCRole.BARTENDER, true, LocationEnum.BLUE_BIRD_BAR,
-                false, null));
+
+//      Вместо двух списков suspects и locations теперь будет класс CityMap
+
+        this.cityMap.addNPC(
+                new NPC.Builder(
+                        0,  (names.get(random.nextInt(names.size())) + " " + surnames.get(random.nextInt(surnames.size()))))
+                        .role(NPCRole.BARTENDER)
+                        .isHost(true)
+                        .claimedLocationId(0)
+                        .actualLocationId(0)
+                        .build());
+
+        this.cityMap.getLocationById(0).setPermanentResident(this.cityMap.getNPCById(0));
+
+
+        List<NPCRole> roleDeck = new ArrayList<>(List.of(NPCRole.values()));
+        roleDeck.remove(NPCRole.BARTENDER);
+        Collections.shuffle(roleDeck, random);
+        int index = 0;
+
 
 //      Создание списка рандомных NPC
-        for(int i = 2; i <= suspectsCount; i++) {
-            NPCRole randomRole = NPCRole.getRandomRole();
-            this.suspects.add(new NPC(i, (names.get(random.nextInt(names.size()))
-                    + " " + surnames.get(random.nextInt(surnames.size()))),
-                    randomRole, false, null,
-                    false, null));
+        for(int i = 1; i <= suspectsCount; i++) {
+            if(roleDeck.isEmpty()){
+                roleDeck.addAll(List.of(NPCRole.values()));
+                Collections.shuffle(roleDeck, random);
+            }
 
-//            Не понимаю почему так не работает. Различие в записи имя/фамилия.
-//            this.suspects.add(new NPC(i, (names.stream().findAny().toString()
-//                    + " " + surnames.stream().findAny().toString()), randomRole,
-//                    false, null, false, null));
+            NPCRole randomRole =  roleDeck.removeLast();
+
+            this.cityMap.addNPC(
+                    new NPC.Builder(
+                            i, (names.get(random.nextInt(names.size())) + " " + surnames.get(random.nextInt(surnames.size()))))
+                            .role(randomRole)
+                    .build()
+            );
         }
 
-//      Добавление локации бара и назначение бармена в локацию
-        this.locations.add(new Location(1, LocationEnum.BLUE_BIRD_BAR, 1, 0,
-                        this.suspects.stream()
-                                .filter(n -> n.getClaimedLocation().getType() == LocationType.BAR)
-                                .findFirst()
-                                .orElse(null))
-                );
+//      Мапа для подсчета кол-ва одинаковых локаций, если их больше чем енамов
+        Map<LocationEnum, Integer> typeCounter = new EnumMap<>(LocationEnum.class);
+        typeCounter.put(LocationEnum.BLUE_BIRD_BAR, 1);
 
-        for(int i = 2; i <= locationsCount; i++){
+//      Список локаций чтобы сначала заполнять уникальными
+        List<LocationEnum> deck = new ArrayList<>(Arrays.asList(LocationEnum.values()));
+        deck.remove(LocationEnum.BLUE_BIRD_BAR);
+        Collections.shuffle(deck, random);
 
-//          Тут тоже не совсем понимаю как сделать так, чтобы выбирались
-//          100% разные локации
-            LocationEnum randomLocation = LocationEnum.getRandomLocation();
-            this.locations.add(new Location(i, randomLocation, i, 0, null));
+        for(int i = 1; i <= locationsCount; i++){
+
+//          Если уникальные закончились заполняем повторными локациями
+            if(deck.isEmpty()){
+                deck.addAll(List.of(LocationEnum.values()));
+                Collections.shuffle(deck, random);
+            }
+
+            LocationEnum location = deck.removeLast();
+            int countForPresets = typeCounter.merge(location, 1, Integer::sum);
+
+            String locationName = countForPresets > 1
+                    ? location.getName() + " #" + countForPresets
+                    : location.getName();
+
+            this.cityMap.addLocation(new Location.Builder(i, i, 0)
+                            .fromPreset(location)
+                            .name(locationName)
+                            .build());
         }
 
 //      Запуск генератора дела
-        CrimeGenerator generator = new CrimeGenerator(suspects, locations);
 
-        this.murderyLocation = generator.getMurderyLocation();
+        CrimeGenerator generator = new CrimeGenerator(this.cityMap);
+
+        this.cityMap.distibuteNpcs();
+
+        this.murderyLocation = generator.getMurderLocation();
         this.killer = generator.getKiller();
         this.victim = generator.getVictim();
 
     }
 
+
+
+
+    public CityMap getCityMap() { return cityMap; }
+
     public List<NPC> getSuspects(){
-        return this.suspects;
+        return this.cityMap.getNPCs();
+    }
+
+    public NPC getSuspectByID(int suspectID){
+        return this.cityMap.getNPCById(suspectID);
     }
 
     public List<Location> getLocations(){
-        return this.locations;
+        return this.cityMap.getLocations();
+    }
+
+    public Location getLocationById(int locationID){
+        return this.cityMap.getLocationById(locationID);
     }
 
     public NPC getKiller() {

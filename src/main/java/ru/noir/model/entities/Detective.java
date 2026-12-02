@@ -1,12 +1,15 @@
 package ru.noir.model.entities;
 
+import ru.noir.model.city.LocationEnum;
 import ru.noir.model.investigation.Clue;
 
-import java.util.List;
+import java.util.*;
 
 public class Detective {
     public int x, y;
-    private List<Clue> notebook;
+    private final Map<Integer, NpcNotebookPage> pagesByNpcId = new LinkedHashMap<>();
+
+
 
     public Detective(int x, int y){
             this.x = x;
@@ -18,12 +21,34 @@ public class Detective {
         this.y += dy;
     }
 
-    public void addClue(Clue clue){
-        this.notebook.add(clue);
+    public NpcNotebookPage getOrCreatePage(int npcId, String npcName){
+        NpcNotebookPage page = pagesByNpcId.get(npcId);
+        if(page == null){
+            page = new NpcNotebookPage(npcId, npcName);
+            pagesByNpcId.put(npcId, page);
+        }
+        return page;
+    }
+
+    public NpcNotebookPage getPage(int npcId){
+        return pagesByNpcId.get(npcId);
+    }
+
+    public Map<Integer, NpcNotebookPage> getPagesByNpcId(){
+        return pagesByNpcId;
     }
 
 
-    public List<Clue> getNotebook(){
-        return this.notebook;
+    public String formaNotebook(){
+        if(pagesByNpcId.isEmpty()){
+            return "Записей нет";
+        }
+
+        StringBuilder sb = new StringBuilder();
+        for(NpcNotebookPage page : pagesByNpcId.values()){
+            sb.append(page.formatPage()).append("\n\n");
+        }
+
+        return sb.toString().trim();
     }
 }

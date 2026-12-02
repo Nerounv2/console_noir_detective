@@ -1,47 +1,77 @@
 package ru.noir.engine;
 
+import ru.noir.model.city.CityMap;
 import ru.noir.model.city.Location;
 import ru.noir.model.entities.NPC;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
 public class CrimeGenerator{
     private final NPC killer;
     private final NPC victim;
-    private final Location murderyLocation;
+    private final Location murderLocation;
 
 
-    public CrimeGenerator (List<NPC> suspectsList, List<Location> locationsList){
+    public CrimeGenerator (CityMap cityMap){
+
+        Random random = new Random();
+
+        List<NPC> suspectsList = cityMap.getNPCs();
+        Collections.shuffle(suspectsList, random);
+        List<Location> locationsList = cityMap.getLocations();
+
+
         if(suspectsList.isEmpty() || locationsList.isEmpty()){
             throw new IllegalArgumentException("Списки не должны быть пустыми!");
         }
 
+        if (suspectsList.size() < 2) {
+            throw new IllegalArgumentException("Нужно минимум 2 NPC для выбора убийцы и жертвы!");
+        }
 
-        Random random = new Random();
-        int killerIndex = random.nextInt(0, suspectsList.size());
-        this.killer = suspectsList.get(killerIndex);
+
+        this.killer = suspectsList.stream()
+                .filter(s -> !s.isKiller())
+                .findAny()
+                .orElse(null);
+
         this.killer.setKiller(true);
+
+
 
         this.victim = suspectsList.stream()
                 .filter(s -> !s.isKiller())
                 .findAny()
-                .orElse(null);                ;
+                .orElse(null);
+
 
         this.victim.setVictim(true);
-//        this.victim.setCurrentLocationId(LocationEnum.CITY_MORGUE);
+        cityMap.removeNPC(this.victim);
 
-        Location fakeLocation = locationsList.get(random.nextInt(0, locationsList.size()));
-        this.killer.setAlibiText("Я был в " + fakeLocation.getName() + ". Меня там все видели.");
+        for(Location location : locationsList){
+            location.removeNPC(this.victim);
+        }
+
+
+        Location fakeLocation = locationsList.stream()
+                .findAny()
+                .orElse(null);
+
 
 //      Создание локации преступления
 
 
 
-        this.murderyLocation = locationsList.stream()
+        this.murderLocation = locationsList.stream()
                 .filter(l -> !fakeLocation.equals(l))
                 .findAny()
                 .orElse(null);
+
+        this.killer.setActualLocationId(this.murderLocation.getId());
+        this.killer.setClaimedLocationId(fakeLocation.getId());
+        this.killer.setAlibiText("Я был в " + fakeLocation.getName() + ". Меня там все видели.");
     }
 
     public NPC getKiller(){
@@ -52,12 +82,12 @@ public class CrimeGenerator{
         return this.victim;
     }
 
-    public Location getMurderyLocation() {
-        return this.murderyLocation;
+    public Location getMurderLocation() {
+        return this.murderLocation;
     }
 
     @Override
     public String toString() {
-        return "Убийца: " + killer.getName() + "; Жертва: " + victim.getName() + "; Локация: " + murderyLocation.getName();
+        return "Убийца: " + killer.getName() + "; Жертва: " + victim.getName() + "; Локация: " + murderLocation.getName();
     }
 }

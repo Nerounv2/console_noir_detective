@@ -1,4 +1,4 @@
-package ru.noir.engine;
+package ru.noir.dialogue_system;
 
 import ru.noir.model.entities.Detective;
 import ru.noir.model.entities.DialogResult;
@@ -11,7 +11,7 @@ public class DialogManager {
 
     //При вопросе у NPC про подозреваемых типа
     //"Был ти тут такой-то" будет возвращаться результат проверки его слов и подозреваемого
-    public DialogResult askAboutSuspect(Detective detective, NPC responder, NPC suspect){
+    public DialogResult askAboutSuspect(NPC responder, NPC suspect){
         if (responder.equals(suspect)){
             return new DialogResult(responder.getName() + ": \"" + responder.getAlibiText() + "\""
                     , false

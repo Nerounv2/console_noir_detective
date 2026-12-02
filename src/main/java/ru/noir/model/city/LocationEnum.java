@@ -11,23 +11,17 @@ public enum LocationEnum {
             "Затуманенное сигаретным дымом заведение. В углу наигрывает неторопливый джаз.",
             ru.noir.model.entities.NPCRole.BARTENDER
     ),
-    DIRTY_DINO_BAR(
-            "Бар «Грязный Джин»",
-            LocationType.BAR,
-            "Дешевое питейное заведение. Пахнет пролитым спиртом и сыростью.",
-            ru.noir.model.entities.NPCRole.BARTENDER
-    ),
     CENTRAL_PRECINCT(
             "Центральный участок",
             LocationType.POLICE_STATION,
             "Шумный полицейский отдел. Стучат печатные машинки, офицеры гоняют остывший противный кофе.",
-            null
+            ru.noir.model.entities.NPCRole.POLICEMAN
     ),
     CITY_MORGUE(
             "Городской морг",
             LocationType.MORGUE,
             "Холодный кафельный подвал. В воздухе висит тяжелый запах антисептика.",
-            null
+            ru.noir.model.entities.NPCRole.CORONER
     ),
     SLEEPY_HOTEL(
             "Отель «Пилигрим»",
