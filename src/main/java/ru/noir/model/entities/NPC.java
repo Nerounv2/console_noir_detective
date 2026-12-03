@@ -193,6 +193,8 @@ public class NPC {
                 "id=" + id +
                 ", имя=" + name +
                 ", role=" + role +
+                ", ActualLocationId= " + actualLocationId +
+                ", ClaimedLocationId= " + claimedLocationId +
                 "}";
 
     }

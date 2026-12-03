@@ -7,6 +7,7 @@ import ru.noir.model.entities.NPC;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
+import java.util.concurrent.ThreadLocalRandom;
 
 public class CrimeGenerator{
     private final NPC killer;
@@ -55,23 +56,36 @@ public class CrimeGenerator{
         }
 
 
-        Location fakeLocation = locationsList.stream()
-                .findAny()
-                .orElse(null);
+//        тут всегда выбирался один и тот же вариант
+//        Location fakeLocation = locationsList.stream()
+//                .findAny()
+//                .orElse(null);
+//
+        Location fakeLocation = locationsList.isEmpty()
+                ? null
+                : locationsList.get(ThreadLocalRandom.current().nextInt(locationsList.size()));
+
+        List<Location> availableLocations = locationsList.stream()
+                .filter(loc -> !loc.equals(fakeLocation))
+                .toList();
+
+        this.murderLocation = availableLocations.isEmpty()
+                ? null
+                : availableLocations.get(ThreadLocalRandom.current().nextInt(availableLocations.size()));
+
 
 
 //      Создание локации преступления
+//        this.murderLocation = locationsList.stream()
+//                .filter(l -> !fakeLocation.equals(l))
+//                .findAny()
+//                .orElse(null);
 
 
-
-        this.murderLocation = locationsList.stream()
-                .filter(l -> !fakeLocation.equals(l))
-                .findAny()
-                .orElse(null);
-
-        this.killer.setActualLocationId(this.murderLocation.getId());
-        this.killer.setClaimedLocationId(fakeLocation.getId());
-        this.killer.setAlibiText("Я был в " + fakeLocation.getName() + ". Меня там все видели.");
+        cityMap.getNPCById(this.killer.getId()).setKiller(true);
+        cityMap.getNPCById(this.killer.getId()).setActualLocationId(this.murderLocation.getId());
+        cityMap.getNPCById(this.killer.getId()).setClaimedLocationId(fakeLocation.getId());;
+        cityMap.getNPCById(this.killer.getId()).setAlibiText("Я был в " + fakeLocation.getName() + ". Меня там все видели.");
     }
 
     public NPC getKiller(){

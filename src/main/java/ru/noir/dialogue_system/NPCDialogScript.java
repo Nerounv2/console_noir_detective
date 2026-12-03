@@ -33,7 +33,7 @@ public class NPCDialogScript {
             CityMap cityMap,
             Detective detective)
     {
-        boolean wasActuallyHere = isNpcActuallyAtLocation(targetNPC, location,  cityMap);
+        boolean wasActuallyHere = wasNpcActuallyAtLocation(targetNPC, location,  cityMap);
 
         NpcNotebookPage residentPage = detective.getOrCreatePage(resident.getId(), resident.getName());
         residentPage.setAbilityLine(resident.getAlibiText());
@@ -62,7 +62,7 @@ public class NPCDialogScript {
         return clue;
     }
 
-    private boolean isNpcActuallyAtLocation(NPC npc, Location location, CityMap cityMap){
+    private boolean wasNpcActuallyAtLocation(NPC npc, Location location, CityMap cityMap){
         if(npc == null || location == null || cityMap == null){
             return false;
         }
@@ -75,6 +75,7 @@ public class NPCDialogScript {
             return true;
         }
 
-        return location.getVisitors() != null && location.getVisitors().contains(npc);
+        return cityMap.getLocationById(npc.getActualLocationId()).equals(location);
+//        return location.getVisitors() != null && location.getVisitors().contains(npc);
     }
 }

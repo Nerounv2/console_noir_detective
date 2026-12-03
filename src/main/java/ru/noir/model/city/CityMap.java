@@ -39,10 +39,28 @@ public class CityMap {
 
 
     public Location getLocationById(int id) {
-        return locationsById.get(id);
+        Location location = null;
+
+        for(Location l : locationsById.values()){
+            if(l.getId() == id){
+                location = l;
+                break;
+            }
+        }
+        return location;
     }
     public NPC getNPCById(int id) {
-        return npcsById.get(id);
+
+        NPC npc = null;
+
+        for(NPC n : npcsById.values()){
+            if(n.getId() == id){
+                npc = n;
+                break;
+            }
+        }
+
+        return npc;
     }
 
     public List<Location> getLocations() {
@@ -101,7 +119,7 @@ public class CityMap {
                 l.setPermanentResident(candidate);
                 candidate.setActualLocationId(l.getId());
                 candidate.setClaimedLocationId(l.getId());
-                candidate.setAlibiText("В это время я был тут - в <<" + l.getName() + ">>.");
+                candidate.setAlibiText("Я был тут - в <<" + l.getName() + ">>.");
                 assignedNpcsIds.add(candidate.getId());
                 break;
             }
@@ -127,7 +145,13 @@ public class CityMap {
 
             assignedNpcsIds.add(visitor.getId());
         }
-        
+
+        if (killer != null) {
+            Location killerLocation = allLocations.get(killer.getClaimedLocationId());
+            killerLocation.addNPC(killer);
+        }
+
+
     }
 }
 

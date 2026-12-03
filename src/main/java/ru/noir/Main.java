@@ -39,7 +39,7 @@ public class Main {
             for(Location l : newCrimeCase.getLocations()){
                 System.out.println("id: " + l.getId() + "; " + l.getName() + "; " + l.getPermanentResident() + "\n Посетители: " + l.getVisitors());
             }
-            System.out.println("Жертва: " + newCrimeCase.getVictim());
+            System.out.println("Жертва: " + newCrimeCase.getVictim() + " ");
             System.out.println("Локация преступления: " + newCrimeCase.getMurderyLocation().getName());
             System.out.println("Убийца: " + newCrimeCase.getKiller());
 
@@ -49,30 +49,39 @@ public class Main {
 
 
             System.out.println("Выполнение какого-то действия (130 минут)");
-            timeManager.changeTimeLeftInMinutes(1000);
+            timeManager.changeTimeLeftInMinutes(130);
             System.out.println(timeManager);
 
             System.out.println("Разговор с NPC");
             Scanner sc = new Scanner(System.in);
 
+            System.out.println("Введите id жителя у которого будем спрашивать: ");
+            int id_npc = sc.nextInt();
+
+            System.out.println(newCrimeCase.getSuspectByID(id_npc));
 
             System.out.print("Введите id подозреваемого для разговора: ");
-            int id = sc.nextInt();
+            int id_suspect = sc.nextInt();
+            System.out.println(newCrimeCase.getSuspectByID(id_suspect));
+
+
+
             sc.close();
 
-            if(id <= newCrimeCase.getSuspects().size()){
+
+            if(id_suspect <= newCrimeCase.getSuspects().size()){
                 Detective detective = new Detective(1, 1);
 
                 NPCDialogScript talk = new NPCDialogScript();
 
-                System.out.println(talk.talk(newCrimeCase.getSuspects().get(id), detective));
+                System.out.println(talk.talk(newCrimeCase.getSuspectByID(id_suspect), detective));
 
-                System.out.println("Разговор с барменом насчет человека с id " + id);
+                System.out.println("Разговор с барменом насчет человека с id " + id_suspect);
 //              Проверка просто на клуб потому что только там пока что есть постоянный нпс
                 talk.askNpcAboutOtherNpc(
-                        newCrimeCase.getSuspectByID(0),
-                        newCrimeCase.getSuspectByID(id),
-                        newCrimeCase.getLocationById(0),
+                        newCrimeCase.getSuspectByID(id_npc),
+                        newCrimeCase.getSuspectByID(id_suspect),
+                        newCrimeCase.getLocationById( newCrimeCase.getSuspectByID(id_npc).getClaimedLocationId()),
                         newCrimeCase.getCityMap(),
                         detective);
 

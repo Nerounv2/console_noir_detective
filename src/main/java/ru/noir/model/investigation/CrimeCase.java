@@ -117,11 +117,13 @@ public class CrimeCase {
 
         CrimeGenerator generator = new CrimeGenerator(this.cityMap);
 
-        this.cityMap.distibuteNpcs();
 
         this.murderyLocation = generator.getMurderLocation();
         this.killer = generator.getKiller();
         this.victim = generator.getVictim();
+
+        this.cityMap.distibuteNpcs();
+
 
     }
 
